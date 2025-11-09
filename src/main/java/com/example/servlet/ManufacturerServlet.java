@@ -2,6 +2,7 @@ package com.example.servlet;
 
 import com.example.Manufacturer;
 import com.example.ManufacturerDAO;
+import com.example.User;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletException;
@@ -23,6 +24,17 @@ public class ManufacturerServlet extends HttpServlet {
     @Override
     public void init() throws ServletException {
         dao = new ManufacturerDAO();
+    }
+
+    private boolean checkAuth(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession session = req.getSession(false);
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
+        if (user == null) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401
+            resp.getWriter().write("{\"message\":\"Authentication required\"}");
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -70,6 +82,8 @@ public class ManufacturerServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
+        if (!checkAuth(req, resp)) return;
+
         resp.setContentType("application/json; charset=UTF-8");
 
         try (BufferedReader reader = req.getReader()) {
@@ -100,6 +114,8 @@ public class ManufacturerServlet extends HttpServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        if (!checkAuth(req, resp)) return;
 
         resp.setContentType("application/json; charset=UTF-8");
         String pathInfo = req.getPathInfo();
@@ -151,6 +167,8 @@ public class ManufacturerServlet extends HttpServlet {
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        if (!checkAuth(req, resp)) return;
 
         resp.setContentType("application/json; charset=UTF-8");
         String pathInfo = req.getPathInfo();
